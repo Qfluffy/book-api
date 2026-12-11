@@ -1,0 +1,55 @@
+@host = http://localhost:3000/v1
+
+### ดูรายการอุปกรณ์ทั้งหมดพร้อม Pagination -> คาดหวัง 200
+GET {{host}}/equipments?page=1&limit=5
+
+### กรองด้วย type และ status พร้อมกัน -> คาดหวัง 200
+GET {{host}}/equipments?type=laptop&status=available
+
+### ค้นหาชื่ออุปกรณ์แบบไม่แยกตัวพิมพ์ใหญ่เล็ก -> คาดหวัง 200
+GET {{host}}/equipments/search?q=camera
+
+### ดูอุปกรณ์รายตัว -> คาดหวัง 200
+GET {{host}}/equipments/1
+
+### สร้างอุปกรณ์ใหม่ -> คาดหวัง 201
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "DJI Ronin RS4 Gimbal",
+  "type": "camera",
+  "status": "available",
+  "pricePerDay": 450,
+  "year": 2568
+}
+
+### แก้ไขสถานะและค่าเช่ารายวัน -> คาดหวัง 200
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{
+  "status": "borrowed",
+  "pricePerDay": 850
+}
+
+### ลบอุปกรณ์ -> คาดหวัง 204
+DELETE {{host}}/equipments/10
+
+### [ข้อมูลผิด #1] type ไม่อยู่ในรายการที่กำหนด -> คาดหวัง 400
+GET {{host}}/equipments?type=drone
+
+### [ข้อมูลผิด #2] pricePerDay เกิน 5000 -> คาดหวัง 400
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Super Server",
+  "type": "laptop",
+  "status": "available",
+  "pricePerDay": 9999,
+  "year": 2567
+}
+
+### ไม่พบอุปกรณ์ -> คาดหวัง 404
+GET {{host}}/equipments/999

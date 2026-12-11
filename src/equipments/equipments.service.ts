@@ -1,15 +1,28 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Book, books } from './books.data.js';
- 
+import {
+  Equipment,
+  EquipmentStatus,
+  EquipmentType,
+  equipments,
+} from './equipments.data.js';
+
 @Injectable()
-export class BooksService {
-  private items: Book[] = [...books];
+export class EquipmentsService {
+  private items: Equipment[] = [...equipments];
   private nextId = 11;
- 
-  findAll(category: string | undefined, page: number, limit: number) {
-    const filtered = category
-      ? this.items.filter((b) => b.category === category)
-      : this.items;
+
+  findAll(
+    type: EquipmentType | undefined,
+    status: EquipmentStatus | undefined,
+    page: number,
+    limit: number,
+  ) {
+    const filtered = this.items.filter((item) => {
+      if (type && item.type !== type) return false;
+      if (status && item.status !== status) return false;
+      return true;
+    });
+
     const start = (page - 1) * limit;
     return {
       data: filtered.slice(start, start + limit),
@@ -21,37 +34,34 @@ export class BooksService {
       },
     };
   }
- 
+
   search(keyword: string) {
-    const k = keyword.toLowerCase();
-    return this.items.filter((b) => {
-      const text = `${b.title} ${b.author}`.toLowerCase();
-      return text.includes(k);
-    });
+    const k = keyword.trim().toLowerCase();
+    return this.items.filter((item) => item.name.toLowerCase().includes(k));
   }
- 
-  findOne(id: number): Book {
-    const book = this.items.find((b) => b.id === id);
-    if (!book) {
-      throw new NotFoundException(`ไม่พบหนังสือรหัส ${id}`);
+
+  findOne(id: number): Equipment {
+    const item = this.items.find((e) => e.id === id);
+    if (!item) {
+      throw new NotFoundException(`ไม่พบอุปกรณ์รหัส ${id}`);
     }
-    return book;
+    return item;
   }
- 
-  create(input: Omit<Book, 'id'>): Book {
-    const book: Book = { id: this.nextId++, ...input };
-    this.items.push(book);
-    return book;
+
+  create(input: Omit<Equipment, 'id'>): Equipment {
+    const item: Equipment = { id: this.nextId++, ...input };
+    this.items.push(item);
+    return item;
   }
- 
-  update(id: number, changes: Partial<Omit<Book, 'id'>>): Book {
-    const book = this.findOne(id);
-    Object.assign(book, changes);
-    return book;
+
+  update(id: number, changes: Partial<Omit<Equipment, 'id'>>): Equipment {
+    const item = this.findOne(id);
+    Object.assign(item, changes);
+    return item;
   }
- 
+
   remove(id: number): void {
-    const book = this.findOne(id);
-    this.items.splice(this.items.indexOf(book), 1);
+    const item = this.findOne(id);
+    this.items.splice(this.items.indexOf(item), 1);
   }
 }
